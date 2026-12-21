@@ -1,23 +1,17 @@
 #include "parser.h"
 #include "executor.h"
+#include "builtins.h"
 #include <iostream>
 #include <string>
-#include <sstream>
-#include <vector>
 using namespace std;
 int main()
 {
-    // Stage one:
     cout << "Welcome to TermiX!" << endl;
     string command;
     while (true)
     {
         cout << "TermiX> ";
         getline(cin, command);
-        if (command == "exit")
-        {
-            break;
-        }
         if (!cin)
         {
             cout << endl;
@@ -27,6 +21,15 @@ int main()
 
         if (cmd.name.empty())
         {
+            continue;
+        }
+        if (cmd.name == "exit")
+        {
+            break;
+        }
+        if (isBuiltin(cmd))
+        {
+            runBuiltin(cmd);
             continue;
         }
         executeCommand(cmd);
