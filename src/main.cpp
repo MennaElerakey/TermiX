@@ -1,4 +1,5 @@
 #include "parser.h"
+#include "executor.h"
 #include <iostream>
 #include <string>
 #include <sstream>
@@ -28,11 +29,7 @@ int main()
         {
             continue;
         }
-        cout << "Command: " << cmd.name << endl;
-        for (size_t i = 0; i < cmd.arguments.size(); ++i)
-        {
-            cout << "Arg " << i + 1 << ": " << cmd.arguments[i] << endl;
-        }
+        executeCommand(cmd);
     }
     cout << "TermiX Stopped!" << endl;
 }

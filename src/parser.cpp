@@ -13,6 +13,5 @@ Command parseCommand(const string &line)
         cmd.arguments.push_back(argument);
     }
 
-  
     return cmd;
 }

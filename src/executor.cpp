@@ -1,0 +1,49 @@
+#include "executor.h"
+#include <string>
+#include <vector>
+#include <unistd.h>
+#include <sys/wait.h>
+#include <cstdio>
+
+int executeCommand(const Command &cmd)
+{
+    std::vector<std::string> args;
+    args.push_back(cmd.name);
+
+    for (size_t i = 0; i < cmd.arguments.size(); ++i)
+    {
+        args.push_back(cmd.arguments[i]);
+    }
+    std::vector<char *> c_args;
+    for (size_t i = 0; i < args.size(); ++i)
+    {
+        c_args.push_back(const_cast<char *>(args[i].c_str()));
+    }
+    c_args.push_back(nullptr);
+
+    pid_t pid = fork();
+    if (pid == 0)
+    {
+        execvp(c_args[0], c_args.data());
+        perror(cmd.name.c_str());
+        _exit(1);
+    }
+    else if (pid < 0)
+    {
+        perror("fork");
+        return 1;
+    }
+    else
+    {
+        int status;
+        waitpid(pid, &status, 0);
+        if (WIFEXITED(status))
+        {
+            return WEXITSTATUS(status);
+        }
+        else
+        {
+            return 1;
+        }
+    }
+}
