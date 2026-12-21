@@ -1,4 +1,5 @@
 #include "executor.h"
+#include <fcntl.h>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -23,6 +24,28 @@ int executeCommand(const Command &cmd)
     c_args.push_back(nullptr);
 
     pid_t pid = fork();
+    if (!cmd.inputFile.empty())
+    {
+        int fd = open(cmd.inputFile.c_str(), O_RDONLY);
+        if (fd < 0)
+        {
+            perror(cmd.inputFile.c_str());
+            _exit(1);
+        }
+        dup2(fd, STDIN_FILENO);
+        close(fd);
+    }
+    if (!cmd.outputFile.empty())
+    {
+        int fd = open(cmd.outputFile.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+        if (fd < 0)
+        {
+            perror(cmd.outputFile.c_str());
+            _exit(1);
+        }
+        dup2(fd, STDOUT_FILENO);
+        close(fd);
+    }
     if (pid == 0)
     {
         execvp(c_args[0], c_args.data());

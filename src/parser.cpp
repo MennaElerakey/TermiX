@@ -17,5 +17,20 @@ Command parseCommand(const string &line)
         cmd.background = true;
         cmd.arguments.pop_back();
     }
+    for (size_t i = 0; i < cmd.arguments.size();)
+    {
+        if ((cmd.arguments[i] == "<" || cmd.arguments[i] == ">") && i + 1 < cmd.arguments.size())
+        {
+            if (cmd.arguments[i] == "<")
+                cmd.inputFile = cmd.arguments[i + 1];
+            else
+                cmd.outputFile = cmd.arguments[i + 1];
+            cmd.arguments.erase(cmd.arguments.begin() + i, cmd.arguments.begin() + i + 2);
+        }
+        else
+        {
+            ++i;
+        }
+    }
     return cmd;
 }
