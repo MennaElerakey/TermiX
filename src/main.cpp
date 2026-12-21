@@ -3,6 +3,7 @@
 #include "builtins.h"
 #include <iostream>
 #include <string>
+#include <sys/wait.h>
 using namespace std;
 int main()
 {
@@ -10,6 +11,9 @@ int main()
     string command;
     while (true)
     {
+        while (waitpid(-1, nullptr, WNOHANG) > 0)
+        {
+        }
         cout << "TermiX> ";
         getline(cin, command);
         if (!cin)

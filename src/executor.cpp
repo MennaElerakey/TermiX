@@ -1,4 +1,5 @@
 #include "executor.h"
+#include <iostream>
 #include <string>
 #include <vector>
 #include <unistd.h>
@@ -35,6 +36,11 @@ int executeCommand(const Command &cmd)
     }
     else
     {
+        if (cmd.background)
+        {
+            std::cout << "[started] pid " << pid << std::endl;
+            return 0;
+        }
         int status;
         waitpid(pid, &status, 0);
         if (WIFEXITED(status))

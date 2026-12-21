@@ -12,6 +12,10 @@ Command parseCommand(const string &line)
     {
         cmd.arguments.push_back(argument);
     }
-
+    if (!cmd.arguments.empty() && cmd.arguments.back() == "&")
+    {
+        cmd.background = true;
+        cmd.arguments.pop_back();
+    }
     return cmd;
 }
