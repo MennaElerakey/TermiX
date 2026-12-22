@@ -6,10 +6,11 @@
 #include <unistd.h>
 #include <sys/wait.h>
 #include <cstdio>
-
+#include <csignal>
 // Runs inside a child process: sets up < and > redirection, then runs the program.
 [[noreturn]] static void execChild(const Command &cmd)
 {
+    signal(SIGINT, cmd.background ? SIG_IGN : SIG_DFL);
     if (!cmd.inputFile.empty())
     {
         int fd = open(cmd.inputFile.c_str(), O_RDONLY);
