@@ -31,5 +31,18 @@ check "pipe syntax error"        "ls |"                                    "synt
 check "background command"       "sleep 1 &"                               "\[started\]"
 rm -f /tmp/termix_t.txt
 
+
+
+mkdir -p /tmp/termix_bin
+printf '#!/bin/sh\necho from-path\n' > /tmp/termix_bin/mycmd
+chmod +x /tmp/termix_bin/mycmd
+check "export and \$VAR"         'export TERMIX_X=hello\necho $TERMIX_X'  "hello"
+check "\${VAR} with text around" 'export TERMIX_A=xyz\necho pre${TERMIX_A}post' "prexyzpost"
+check "unset a variable"         'export TERMIX_B=gone\nunset TERMIX_B\necho [$TERMIX_B]' "\[\]"
+check "extend \$PATH"            'export PATH=$PATH:/tmp/termix_bin\nmycmd' "from-path"
+check "export without a value"   "export oops"                             "usage"
+rm -rf /tmp/termix_bin
+
+
 echo "Passed: $pass, Failed: $fail"
 [ "$fail" -eq 0 ]

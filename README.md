@@ -12,6 +12,7 @@ A small Unix shell written in C++ on Linux, built as an Operating Systems course
 - Input redirection (`<`) and output redirection (`>`)
 - Pipes (`|`), including pipelines with more than two commands
 - Signals: the shell ignores SIGINT (Ctrl+C), running programs get the default behavior back, and SIGCHLD is used to clean up finished background jobs
+- Environment variables: `$VAR` and `${VAR}` expansion, `export` and `unset` (works with `$PATH`)
 
 ## Build, run and test
 
@@ -50,3 +51,4 @@ A small Unix shell written in C++ on Linux, built as an Operating Systems course
 - No quoting (a quoted string with spaces is split into separate words).
 - No `>>` (append) redirection.
 - No job control (fg, bg, jobs) and no command history.
+- A variable's value is not split into words after expansion.
