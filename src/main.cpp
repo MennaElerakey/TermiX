@@ -2,7 +2,9 @@
 #include "executor.h"
 #include "builtins.h"
 #include <iostream>
+#include <sstream>
 #include <string>
+#include <vector>
 #include <sys/wait.h>
 using namespace std;
 int main()
@@ -21,22 +23,52 @@ int main()
             cout << endl;
             break;
         }
-        Command cmd = parseCommand(command);
 
-        if (cmd.name.empty())
+        // Split the line at '|' and parse each part as its own command.
+        vector<Command> cmds;
+        istringstream lineStream(command);
+        string part;
+        while (getline(lineStream, part, '|'))
+        {
+            cmds.push_back(parseCommand(part));
+        }
+
+        if (cmds.empty() || (cmds.size() == 1 && cmds[0].name.empty()))
         {
             continue;
         }
-        if (cmd.name == "exit")
+        bool bad = false;
+        for (size_t i = 0; i < cmds.size(); ++i)
         {
-            break;
+            if (cmds[i].name.empty())
+            {
+                bad = true;
+            }
         }
-        if (isBuiltin(cmd))
+        if (bad)
         {
-            runBuiltin(cmd);
+            cout << "TermiX: syntax error near '|'" << endl;
             continue;
         }
-        executeCommand(cmd);
+
+        if (cmds.size() == 1)
+        {
+            Command &cmd = cmds[0];
+            if (cmd.name == "exit")
+            {
+                break;
+            }
+            if (isBuiltin(cmd))
+            {
+                runBuiltin(cmd);
+                continue;
+            }
+            executeCommand(cmd);
+        }
+        else
+        {
+            executePipeline(cmds);
+        }
     }
     cout << "TermiX Stopped!" << endl;
 }
